@@ -1346,10 +1346,6 @@ audio.addEventListener('error', () => {
 progress.addEventListener('input', () => {
   if (Number.isFinite(audio.duration)) {
     audio.currentTime = audio.duration * Number(progress.value) / 100;
-  }
-});
-
-  }
 });
       const input = document.getElementById(`music-photo-${i}`);
       let photoURL = null;
