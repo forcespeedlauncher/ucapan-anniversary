@@ -1343,28 +1343,36 @@ audio.addEventListener('error', () => {
   play.disabled = true;
 });
 
+
 progress.addEventListener('input', () => {
   if (Number.isFinite(audio.duration)) {
     audio.currentTime = audio.duration * Number(progress.value) / 100;
+  }
 });
-      const input = document.getElementById(`music-photo-${i}`);
-      let photoURL = null;
-      input.addEventListener('change', () => {
-        const file = input.files && input.files[0];
-        if (!file || !file.type.startsWith('image/')) return;
-        if (photoURL) URL.revokeObjectURL(photoURL);
-        photoURL = URL.createObjectURL(file);
-        const label = input.nextElementSibling;
-        label.innerHTML = '';
-        const image = document.createElement('img');
-        image.id = `music-memory-${i}`;
-        image.className = 'canva-image';
-        image.src = photoURL;
-        image.alt = `Foto kenangan ${i} yang dipilih`;
-        image.loading = 'lazy';
-        label.appendChild(image);
-      });
-    }
+
+for (let i = 1; i <= 3; i++) {
+  const input = document.getElementById(`music-photo-${i}`);
+  let photoURL = null;
+
+  input.addEventListener('change', () => {
+    const file = input.files && input.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    if (photoURL) URL.revokeObjectURL(photoURL);
+
+    photoURL = URL.createObjectURL(file);
+    const label = input.nextElementSibling;
+    label.innerHTML = '';
+
+    const image = document.createElement('img');
+    image.id = `music-memory-${i}`;
+    image.className = 'canva-image';
+    image.src = photoURL;
+    image.alt = `Foto kenangan ${i} yang dipilih`;
+    image.loading = 'lazy';
+    label.appendChild(image);
+  });
+}
+
     lucide.createIcons();
   </script>
  </body>
