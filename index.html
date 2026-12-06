@@ -1260,61 +1260,97 @@
         photoURL = null; input.value = ''; reset.disabled = true; photoStatus.textContent = `Foto ${i} dikembalikan.`;
       });
     }
-    const audio = document.getElementById('music-audio');
-    const upload = document.getElementById('music-upload');
-    const play = document.getElementById('music-play');
-    const progress = document.getElementById('music-progress');
-    const vinyl = document.getElementById('vinyl');
-    const status = document.getElementById('music-status');
-    let audioURL = null;
-    const formatTime = seconds => Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2,'0')}` : '0:00';
-    function syncPlayer(){
-      const playing = !audio.paused && !audio.ended;
-      vinyl.classList.toggle('is-playing', playing);
-      vinyl.setAttribute('aria-label', playing ? 'Piringan hitam berputar' : 'Piringan hitam berhenti');
-      play.setAttribute('aria-label', playing ? 'Jeda lagu' : 'Putar lagu');
-      play.innerHTML = `<i data-lucide="${playing ? 'pause' : 'play'}" aria-hidden="true"></i>`;
-      lucide.createIcons();
-    }
-    upload.addEventListener('change', () => {
-      const file = upload.files && upload.files[0];
-      if (!file) return;
-      if (!file.type.startsWith('audio/')) { status.textContent = 'Pilih berkas audio yang valid.'; return; }
-      audio.pause();
-      if (audioURL) URL.revokeObjectURL(audioURL);
-      audioURL = URL.createObjectURL(file);
-      audio.src = audioURL;
-      audio.load();
-      const parts = file.name.replace(/\.[^.]+$/, '').split(/\s+-\s+/);
-      document.getElementById('track-title').textContent = parts[0] || 'Lagu pilihanmu';
-      document.getElementById('track-artist').textContent = parts.length > 1 ? parts.slice(1).join(' - ') : 'Artis belum diketahui';
-      status.textContent = 'Lagu siap diputar.';
-      play.disabled = false;
-      progress.disabled = true;
-      progress.value = 0;
-      document.getElementById('current-time').textContent = '0:00';
-      document.getElementById('total-time').textContent = '0:00';
-      syncPlayer();
+   
+const audio = document.getElementById('music-audio');
+const upload = document.getElementById('music-upload');
+const play = document.getElementById('music-play');
+const progress = document.getElementById('music-progress');
+const vinyl = document.getElementById('vinyl');
+const status = document.getElementById('music-status');
+
+let audioURL = null;
+
+const formatTime = seconds =>
+  Number.isFinite(seconds)
+    ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+    : '0:00';
+
+audio.src = 'Beautiful%20in%20White%20x%20Canon%20in%20D.mp3';
+audio.load();
+
+document.getElementById('track-title').textContent = 'Beautiful in White x Canon in D';
+document.getElementById('track-artist').textContent = 'Piano Cover';
+status.textContent = 'Memuat lagu...';
+
+function syncPlayer() {
+  const playing = !audio.paused && !audio.ended;
+  vinyl.classList.toggle('is-playing', playing);
+  play.setAttribute('aria-label', playing ? 'Jeda lagu' : 'Putar lagu');
+  play.innerHTML = `<i data-lucide="${playing ? 'pause' : 'play'}"></i>`;
+  lucide.createIcons();
+}
+
+audio.addEventListener('canplay', () => {
+  play.disabled = false;
+  status.textContent = 'Lagu siap diputar.';
+});
+
+audio.addEventListener('loadedmetadata', () => {
+  progress.disabled = false;
+  document.getElementById('total-time').textContent = formatTime(audio.duration);
+});
+
+upload.addEventListener('change', () => {
+  const file = upload.files && upload.files[0];
+  if (!file) return;
+
+  audio.pause();
+  if (audioURL) URL.revokeObjectURL(audioURL);
+
+  audioURL = URL.createObjectURL(file);
+  audio.src = audioURL;
+  audio.load();
+
+  document.getElementById('track-title').textContent = file.name.replace(/\.[^.]+$/, '');
+  document.getElementById('track-artist').textContent = 'Artis belum diketahui';
+  status.textContent = 'Lagu siap diputar.';
+  play.disabled = false;
+});
+
+play.addEventListener('click', () => {
+  if (audio.paused) {
+    audio.play().catch(() => {
+      status.textContent = 'Lagu gagal diputar.';
     });
-    play.addEventListener('click', () => {
-      if (audio.paused) audio.play().catch(() => { status.textContent = 'Audio tidak dapat diputar. Coba berkas lain.'; });
-      else audio.pause();
-    });
-    audio.addEventListener('play', syncPlayer);
-    audio.addEventListener('pause', syncPlayer);
-    audio.addEventListener('ended', syncPlayer);
-    audio.addEventListener('loadedmetadata', () => {
-      const valid = Number.isFinite(audio.duration) && audio.duration > 0;
-      progress.disabled = !valid;
-      document.getElementById('total-time').textContent = formatTime(audio.duration);
-    });
-    audio.addEventListener('timeupdate', () => {
-      document.getElementById('current-time').textContent = formatTime(audio.currentTime);
-      if (Number.isFinite(audio.duration) && audio.duration > 0) progress.value = Math.round(audio.currentTime / audio.duration * 100);
-    });
-    audio.addEventListener('error', () => { status.textContent = 'Berkas audio ini tidak dapat dibuka. Coba berkas lain.'; play.disabled = true; syncPlayer(); });
-    progress.addEventListener('input', () => { if (Number.isFinite(audio.duration)) audio.currentTime = audio.duration * Number(progress.value) / 100; });
-    for (let i = 1; i <= 3; i++) {
+  } else {
+    audio.pause();
+  }
+});
+
+audio.addEventListener('play', syncPlayer);
+audio.addEventListener('pause', syncPlayer);
+audio.addEventListener('ended', syncPlayer);
+
+audio.addEventListener('timeupdate', () => {
+  document.getElementById('current-time').textContent = formatTime(audio.currentTime);
+  if (Number.isFinite(audio.duration) && audio.duration > 0) {
+    progress.value = Math.round(audio.currentTime / audio.duration * 100);
+  }
+});
+
+audio.addEventListener('error', () => {
+  status.textContent = 'Lagu tidak ditemukan. Periksa nama file di GitHub.';
+  play.disabled = true;
+});
+
+progress.addEventListener('input', () => {
+  if (Number.isFinite(audio.duration)) {
+    audio.currentTime = audio.duration * Number(progress.value) / 100;
+  }
+});
+
+  }
+});
       const input = document.getElementById(`music-photo-${i}`);
       let photoURL = null;
       input.addEventListener('change', () => {
